@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Platform] — Customer Discovery</title>
+<style>
+  :root {
+    --navy:#0C2340;--navy-mid:#1A3A5C;--teal:#1D9E75;--teal-light:#E8F7F2;
+    --amber:#BA7517;--amber-light:#FDF3E3;--surface:#F7F8FA;--card:#FFFFFF;
+    --border:#E5E7EB;--border-strong:#CBD5E1;--text:#0F172A;--text2:#475569;
+    --muted:#94A3B8;--biz-bg:#E6F1FB;--radius:14px;--radius-sm:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text);min-height:100vh}
+
+  /* ── LANDING ── */
+  .landing{min-height:100vh;background:linear-gradient(160deg,var(--navy) 0%,var(--navy-mid) 60%,#1A4A6C 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
+  .logo{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:32px}
+  .landing h1{font-size:clamp(26px,6vw,40px);font-weight:700;color:#fff;line-height:1.15;margin-bottom:14px;max-width:500px}
+  .landing h1 span{color:#4ECFA3}
+  .landing p{font-size:15px;color:rgba(255,255,255,.65);line-height:1.6;max-width:400px;margin-bottom:40px}
+  .time-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:6px 14px;font-size:13px;color:rgba(255,255,255,.7);margin-bottom:36px}
+  .chooser{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px;margin-bottom:18px}
+  .acc-btn{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:var(--radius);padding:20px 16px;cursor:pointer;color:#fff;transition:all .18s;text-align:left}
+  .acc-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+  .acc-btn.personal.sel,.acc-btn.personal:hover{background:rgba(29,158,117,.25);border-color:#4ECFA3}
+  .acc-btn.business.sel,.acc-btn.business:hover{background:rgba(78,207,163,.15);border-color:#4ECFA3}
+  .acc-btn .ico{font-size:26px;margin-bottom:8px;display:block}
+  .acc-btn .lbl{font-size:15px;font-weight:600;display:block;margin-bottom:3px}
+  .acc-btn .dsc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4}
+  .start-btn{width:100%;max-width:420px;padding:16px;background:var(--teal);color:#fff;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;cursor:pointer;opacity:.4;pointer-events:none;transition:background .15s}
+  .start-btn.on{opacity:1;pointer-events:auto}
+  .start-btn.on:hover{background:#18876A}
+
+  /* ── SHELL ── */
+  .shell{display:none;flex-direction:column;min-height:100vh}
+  .shell.vis{display:flex}
+  .prog-bar{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--border);padding:14px 20px}
+  .prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .prog-back{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2);padding:0;line-height:1}
+  .prog-lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .prog-lbl.per{color:var(--teal)}.prog-lbl.biz{color:var(--navy-mid)}
+  .prog-ct{font-size:12px;color:var(--muted)}
+  .prog-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;border-radius:2px;background:var(--teal);transition:width .3s}
+  .prog-fill.biz{background:var(--navy-mid)}
+  .sec-hdr{padding:24px 20px 16px;border-bottom:1px solid var(--border);background:var(--card)}
+  .sec-eye{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .sec-eye.biz{color:var(--navy-mid)}
+  .sec-title{font-size:19px;font-weight:700;line-height:1.3}
+  .sec-desc{font-size:14px;color:var(--text2);margin-top:6px;line-height:1.55}
+  .qs{padding:16px 20px;flex:1}
+  .qb{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;display:none}
+  .qb.on{display:block}
+  .qn{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .qt{font-size:16px;font-weight:600;line-height:1.4;margin-bottom:4px}
+  .qh{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;background:var(--surface)}
+  .opt:hover,.opt.sel{border-color:var(--teal);background:var(--teal-light)}
+  .opt.sel .dot{background:var(--teal);border-color:var(--teal)}
+  .opt.sel .dot::after{opacity:1}
+  .opt.b:hover,.opt.b.sel{border-color:var(--navy-mid);background:var(--biz-bg)}
+  .opt.b.sel .dot{background:var(--navy-mid);border-color:var(--navy-mid)}
+  .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong);flex-shrink:0;position:relative;transition:all .12s}
+  .dot::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#fff;opacity:0;transition:opacity .12s}
+  .opt-t{font-size:14px;color:var(--text)}
+  .chk-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:all .12s}
+  .opt.sel .chk-box{background:var(--teal);border-color:var(--teal);color:#fff}
+  .opt.b.sel .chk-box{background:var(--navy-mid);border-color:var(--navy-mid);color:#fff}
+  .scale-row{display:flex;gap:6px}
+  .sc-btn{flex:1;padding:10px 4px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);text-align:center;transition:all .12s}
+  .sc-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .sc-btn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+  .sc-btn.bsc.sel{background:var(--navy-mid);border-color:var(--navy-mid)}
+  .sc-labs{display:flex;justify-content:space-between;margin-top:6px}
+  .sc-lab{font-size:11px;color:var(--muted)}
+  textarea.qi,input.qi{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;color:var(--text);background:var(--surface);outline:none;transition:border-color .12s}
+  textarea.qi{min-height:80px;resize:vertical}
+  textarea.qi:focus,input.qi:focus{border-color:var(--teal);background:#fff}
+  textarea.qi.biz:focus{border-color:var(--navy-mid)}
+  .nav-bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:14px 20px;display:flex;gap:10px}
+  .nav-p{flex:0 0 auto;padding:13px 20px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:none;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .12s}
+  .nav-p:hover{border-color:var(--border-strong);color:var(--text)}
+  .nav-n{flex:1;padding:13px 20px;border:none;border-radius:var(--radius-sm);background:var(--teal);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .12s}
+  .nav-n:hover{background:#18876A}
+  .nav-n.biz{background:var(--navy-mid)}.nav-n.biz:hover{background:var(--navy)}
+
+  /* ── THANK YOU ── */
+  .ty{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;background:linear-gradient(160deg,var(--navy) 0%,var(--navy-mid) 100%)}
+  .ty.vis{display:flex}
+  .ty-ico{font-size:56px;margin-bottom:24px}
+  .ty-title{font-size:28px;font-weight:700;color:#fff;margin-bottom:12px}
+  .ty-sub{font-size:15px;color:rgba(255,255,255,.65);line-height:1.6;max-width:360px;margin-bottom:32px}
+  .ty-badge{background:rgba(29,158,117,.2);border:1px solid rgba(29,158,117,.4);border-radius:var(--radius);padding:16px 24px;color:#4ECFA3;font-size:14px;line-height:1.6;max-width:380px;margin-bottom:24px}
+  /* Share box on thank you */
+  .share-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius);padding:20px;max-width:380px;width:100%;text-align:left;margin-top:8px}
+  .share-title{font-size:13px;font-weight:600;color:rgba(255,255,255,.9);margin-bottom:12px;letter-spacing:.05em;text-transform:uppercase}
+  .share-step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+  .share-num{background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+  .share-txt{font-size:13px;color:rgba(255,255,255,.7);line-height:1.5}
+  .share-txt strong{color:#fff;display:block;margin-bottom:2px}
+  .share-url{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:8px 10px;font-size:12px;color:#4ECFA3;font-family:monospace;word-break:break-all;margin-top:6px;cursor:pointer}
+  .copy-btn{margin-top:8px;width:100%;padding:10px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+  .copy-btn:hover{background:#18876A}
+
+  /* ── ADMIN PANEL ── */
+  .admin-gate{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;background:#0F172A}
+  .admin-gate.vis{display:flex}
+  .admin-wrap{width:100%;max-width:900px}
+  .admin-header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #1E293B;margin-bottom:24px}
+  .admin-title{font-size:22px;font-weight:700;color:#fff}
+  .admin-sub{font-size:13px;color:#64748B;margin-top:2px}
+  .admin-logout{background:none;border:1px solid #334155;color:#94A3B8;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .stat-card{background:#1E293B;border-radius:12px;padding:16px}
+  .stat-val{font-size:28px;font-weight:700;color:#fff;margin-bottom:4px}
+  .stat-lbl{font-size:12px;color:#64748B}
+  .stat-val.teal{color:#4ECFA3}
+  .filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .filter-btn{padding:7px 16px;border-radius:99px;border:1px solid #334155;background:none;color:#94A3B8;font-size:13px;cursor:pointer;transition:all .12s}
+  .filter-btn.act{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tbl-wrap{background:#1E293B;border-radius:12px;overflow:hidden;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:12px 14px;background:#0F172A;color:#64748B;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+  td{padding:12px 14px;border-top:1px solid #0F172A;color:#CBD5E1;vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600}
+  .badge-p{background:rgba(29,158,117,.15);color:#4ECFA3}
+  .badge-b{background:rgba(26,58,92,.5);color:#93C5FD}
+  .row-detail{font-size:11px;color:#475569;margin-top:4px;line-height:1.6;max-width:260px}
+  .export-btn{padding:9px 18px;background:#334155;color:#CBD5E1;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:background .12s}
+  .export-btn:hover{background:#475569}
+  .admin-login{background:#1E293B;border-radius:16px;padding:32px;width:100%;max-width:360px;text-align:center}
+  .admin-login h2{color:#fff;font-size:22px;margin-bottom:8px}
+  .admin-login p{color:#64748B;font-size:14px;margin-bottom:24px}
+  .admin-input{width:100%;padding:12px;background:#0F172A;border:1px solid #334155;border-radius:8px;color:#fff;font-size:15px;outline:none;margin-bottom:12px}
+  .admin-input:focus{border-color:var(--teal)}
+  .admin-login-btn{width:100%;padding:13px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .admin-err{color:#F87171;font-size:13px;margin-top:8px;display:none}
+  .empty-state{padding:48px;text-align:center;color:#475569}
+  .empty-ico{font-size:40px;margin-bottom:12px}
+  .setup-banner{background:#1E3A5F;border:1px solid #2563EB;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#93C5FD;line-height:1.6}
+  .setup-banner a{color:#60A5FA}
+  .setup-banner strong{color:#fff}
+
+  @media(min-width:480px){
+    .shell,.landing,.ty{max-width:480px;margin:0 auto}
+    body{background:#E8EDF2}
+    .landing,.ty{border-radius:24px;margin-top:24px;margin-bottom:24px;min-height:auto;padding:60px 40px}
+    .shell{border-radius:24px;margin-top:24px;margin-bottom:24px;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+  }
+  @media(max-width:640px){
+    .stat-row{grid-template-columns:1fr 1fr}
+    .admin-wrap{padding:0 4px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ LANDING ════════ -->
+<div class="landing" id="landing">
+  <div class="logo">[Platform] Research</div>
+  <h1>Help us build the <span>financial tool</span> Nigeria actually needs</h1>
+  <p>We're building an AI-powered financial intelligence app for Nigerians. Your honest answers take 5 minutes and shape what we build first.</p>
+  <div class="time-pill">⏱ About 5 minutes · Completely anonymous</div>
+  <div class="chooser">
+    <button class="acc-btn personal" onclick="pickType('personal')">
+      <span class="ico">👤</span><span class="lbl">Personal</span>
+      <span class="dsc">Managing your own income, spending & savings</span>
+    </button>
+    <button class="acc-btn business" onclick="pickType('business')">
+      <span class="ico">🏪</span><span class="lbl">Business</span>
+      <span class="dsc">Running a business or self-employed</span>
+    </button>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="begin()">Start questionnaire →</button>
+</div>
+
+<!-- ════════ PERSONAL TRACK ════════ -->
+<div class="shell" id="pShell">
+  <div class="prog-bar">
+    <div class="prog-top">
+      <button class="prog-back" onclick="back('p')">←</button>
+      <span class="prog-lbl per">Personal Finance</span>
+      <span class="prog-ct" id="pCt">1 / 14</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="pBar" style="width:7%"></div></div>
+  </div>
+  <div id="pBody">
+    <div class="sec-hdr"><div class="sec-eye">Section 1 of 4</div><div class="sec-title">Your current financial picture</div><div class="sec-desc">Let's understand how you manage money across your bank accounts today.</div></div>
+    <div class="qs">
+      <div class="qb on" data-q="p1"><div class="qn">Q1</div><div class="qt">How many bank accounts, wallets, or apps do you actively use for your money?</div><div class="qh">Include GTBank, Kuda, OPay, PalmPay, Moniepoint, or any other</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Just one</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">2 accounts / wallets</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">3 accounts / wallets</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">4 or more</span></div></div></div>
+      <div class="qb" data-q="p2"><div class="qn">Q2</div><div class="qt">At the end of a typical month, do you know exactly how much you spent and on what?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — I track it carefully</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Roughly — I have a general idea</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Not really — only when something feels off</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">No — I often don't know where my money went</span></div></div></div>
+      <div class="qb" data-q="p3"><div class="qn">Q3</div><div class="qt">How often do you find yourself short of money before your next payday?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Never — I always have enough</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Rarely — once or twice a year</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Sometimes — a few times a year</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Often — almost every month</span></div></div></div>
+      <div class="qb" data-q="p4"><div class="qn">Q4</div><div class="qt">Which financial frustrations do you personally experience? (Select all that apply)</div><div class="opts" data-m="1"><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I lose track of spending across multiple apps / banks</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I don't save as much as I want to</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I have no clear investment plan</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I overspend on food, transport, or lifestyle without realising</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I've been rejected for a loan despite having income</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">None of these apply to me</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="pS2"><div class="sec-eye">Section 2 of 4</div><div class="sec-title">How you currently manage it</div><div class="sec-desc">We want to understand your existing habits — not judge them.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="p5"><div class="qn">Q5</div><div class="qt">How do you currently track or manage your spending and savings?</div><div class="opts" data-m="1"><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use a notebook or diary</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use Excel or Google Sheets</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use a budgeting app (e.g. Mint, YNAB, PiggyVest)</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I check my bank statements manually</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I keep it in my head</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I don't track it at all</span></div></div></div>
+      <div class="qb" data-q="p6"><div class="qn">Q6</div><div class="qt">What is the biggest thing stopping you from managing your money better today?</div><div class="qh">Pick the one that resonates most</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Too complicated or time-consuming</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">My money is spread across too many places</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I don't know where to start</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I try but never stick to a plan</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I earn enough — the problem is unexpected expenses</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="pS3"><div class="sec-eye">Section 3 of 4</div><div class="sec-title">A new approach — your honest reaction</div><div class="sec-desc">We're building an app that links all your accounts and uses AI to give you a complete financial picture.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="p7"><div class="qn">Q7</div><div class="qt">If an app linked ALL your bank accounts in one tap — showing total money, spend by category, and savings rate in real time — how useful would that be?</div><div class="qh">1 = not useful at all · 5 = extremely useful</div><div class="scale-row"><button class="sc-btn" onclick="scl(this,'p7')">1</button><button class="sc-btn" onclick="scl(this,'p7')">2</button><button class="sc-btn" onclick="scl(this,'p7')">3</button><button class="sc-btn" onclick="scl(this,'p7')">4</button><button class="sc-btn" onclick="scl(this,'p7')">5</button></div><div class="sc-labs"><span class="sc-lab">Not useful</span><span class="sc-lab">Extremely useful</span></div></div>
+      <div class="qb" data-q="p8"><div class="qn">Q8</div><div class="qt">Which features would genuinely change how you manage money? (Select all that apply)</div><div class="opts" data-m="1"><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">See all accounts in one dashboard — no more switching apps</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">AI that automatically builds a budget based on my spending patterns</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">A personalised saving plan — "save ₦X by [date] for [goal]"</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Smart alerts when I'm overspending in a category</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Investment guidance based on what I can actually afford</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Real-time notification on every transaction across all accounts</span></div><div class="opt" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">An AI assistant I can ask "Can I afford this?" at any time</span></div></div></div>
+      <div class="qb" data-q="p9"><div class="qn">Q9</div><div class="qt">If the app showed you a personalised savings plan and proved you could save extra ₦X each month without reducing your lifestyle — would you follow it?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — I would commit to the plan</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Probably yes — if the numbers were clear and realistic</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Maybe — I'd try but not sure I'd stick to it</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Probably not — I prefer to manage money my own way</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">No — this doesn't appeal to me</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="pS4"><div class="sec-eye">Section 4 of 4</div><div class="sec-title">Trust, privacy & what matters most</div><div class="sec-desc">Almost done. These questions help us understand what would make you actually use and trust the app.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="p10"><div class="qn">Q10</div><div class="qt">What concerns you most about linking your bank accounts to an app like this?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Security — worried my account could be hacked</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Privacy — I don't want my data shared or sold</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Trust — I don't know enough about the company</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Technical — not sure it would work with my bank</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I have no major concerns</span></div></div></div>
+      <div class="qb" data-q="p11"><div class="qn">Q11</div><div class="qt">How much would you be willing to pay per month for a tool that genuinely improves your financial health?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Only if it's free</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Up to ₦500/month</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">₦500 – ₦1,500/month</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">₦1,500 – ₦3,000/month</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Above ₦3,000/month if the value is clear</span></div></div></div>
+      <div class="qb" data-q="p12"><div class="qn">Q12</div><div class="qt">How often would you want AI-generated personalised financial insights — like "You spent ₦14,000 more on food this month"?</div><div class="opts" data-m="0"><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Real time — every new transaction</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Daily summary</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Weekly digest</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Monthly report</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Only when something important happens</span></div><div class="opt" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I'd turn notifications off</span></div></div></div>
+      <div class="qb" data-q="p13"><div class="qn">Q13</div><div class="qt">Any other thoughts? What would make you definitely try this — or definitely not?</div><textarea class="qi" placeholder="Your honest reaction — what would make this a must-have for you?" rows="3"></textarea></div>
+      <div class="qb" data-q="p14"><div class="qn">Q14</div><div class="qt">May we reach out when we launch? Drop your phone or email — completely optional.</div><div class="qh">One message when the app is ready. Nothing else.</div><input type="text" class="qi" placeholder="Phone or email (optional)"></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-p" onclick="back('p')">← Back</button>
+    <button class="nav-n" id="pNxt" onclick="fwd('p')">Next →</button>
+  </div>
+</div>
+
+<!-- ════════ BUSINESS TRACK ════════ -->
+<div class="shell" id="bShell">
+  <div class="prog-bar">
+    <div class="prog-top">
+      <button class="prog-back" onclick="back('b')">←</button>
+      <span class="prog-lbl biz">Business Finance</span>
+      <span class="prog-ct" id="bCt">1 / 14</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill biz" id="bBar" style="width:7%"></div></div>
+  </div>
+  <div id="bBody">
+    <div class="sec-hdr"><div class="sec-eye biz">Section 1 of 4</div><div class="sec-title">Your business today</div><div class="sec-desc">Tell us about how you currently manage your business finances.</div></div>
+    <div class="qs">
+      <div class="qb on" data-q="b1"><div class="qn">Q1</div><div class="qt">What type of business do you run?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Market trader / street seller</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Fashion, beauty, or creative services</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Food, catering, or hospitality</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Logistics, transport, or delivery</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Retail shop or e-commerce</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Professional services (consulting, tech, education)</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Other</span></div></div></div>
+      <div class="qb" data-q="b2"><div class="qn">Q2</div><div class="qt">How do you currently manage your business finances?</div><div class="opts" data-m="1"><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I mix personal and business money in the same account</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use a separate business bank account</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I have an accountant who does it for me</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use a notebook or spreadsheet</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I use an accounting app (QuickBooks, Wave, Sage)</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I don't formally track it — I estimate in my head</span></div></div></div>
+      <div class="qb" data-q="b3"><div class="qn">Q3</div><div class="qt">How confident are you that you know your true profit each month — after all expenses?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Very confident — I calculate it precisely</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Fairly confident — I have a rough number</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Not very confident — I think I'm profitable but not sure by how much</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Not confident at all — I genuinely don't know</span></div></div></div>
+      <div class="qb" data-q="b4"><div class="qn">Q4</div><div class="qt">Which business finance problems do you experience? (Select all that apply)</div><div class="opts" data-m="1"><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I can't clearly separate revenue from my personal income</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I run out of cash before month-end even when business is good</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I don't have a real profit & loss statement</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I can't predict cash flow for the next month</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I've been rejected for business loans or credit</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">I pay more for loans because my credit history is thin</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">None of these — my business finances are well managed</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="bS2"><div class="sec-eye biz">Section 2 of 4</div><div class="sec-title">How severe is the problem?</div><div class="sec-desc">We want to understand how frequently these challenges affect your business decisions.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="b5"><div class="qn">Q5</div><div class="qt">How often does poor cash flow visibility force you into a bad business decision — like under-ordering stock, missing a payment, or turning down an opportunity?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Never — this isn't a problem for me</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Rarely — once or twice a year</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Sometimes — a few times a year</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Often — at least once a month</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Very often — it's a constant struggle</span></div></div></div>
+      <div class="qb" data-q="b6"><div class="qn">Q6</div><div class="qt">Have you ever applied for a business loan or credit facility and been turned down or given a higher rate than expected?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — turned down entirely</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — approved but at a very high rate</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I haven't applied — I assumed I'd be rejected</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I haven't needed external financing</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">I've always been approved on good terms</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="bS3"><div class="sec-eye biz">Section 3 of 4</div><div class="sec-title">A better way — your honest reaction</div><div class="sec-desc">We're building an AI app that reads your bank transactions to auto-generate your P&L, cash flow, and credit profile.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="b7"><div class="qn">Q7</div><div class="qt">If an app auto-generated your business P&L from bank transactions — no accountant, no spreadsheet — how valuable would that be?</div><div class="qh">1 = no value · 5 = extremely valuable</div><div class="scale-row"><button class="sc-btn bsc" onclick="scl(this,'b7')">1</button><button class="sc-btn bsc" onclick="scl(this,'b7')">2</button><button class="sc-btn bsc" onclick="scl(this,'b7')">3</button><button class="sc-btn bsc" onclick="scl(this,'b7')">4</button><button class="sc-btn bsc" onclick="scl(this,'b7')">5</button></div><div class="sc-labs"><span class="sc-lab">No value</span><span class="sc-lab">Extremely valuable</span></div></div>
+      <div class="qb" data-q="b8"><div class="qn">Q8</div><div class="qt">Which of these would most improve how you run your business? (Select all that apply)</div><div class="opts" data-m="1"><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Automatic P&L and cash flow from my bank data</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Real-time cash flow forecast — how much will I have in 30 days?</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Gross margin and revenue tracking by month</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">A credit profile score that shows my creditworthiness to lenders</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">AI alerts when I'm approaching a cash flow problem</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Access to better loan rates because lenders see my real cash flow</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Seasonal revenue pattern detection</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">An AI assistant I can ask "Can I afford to hire someone?"</span></div><div class="opt b" onclick="tick(this)"><div class="chk-box">✓</div><span class="opt-t">Real-time notifications on all business transactions</span></div></div></div>
+      <div class="qb" data-q="b9"><div class="qn">Q9</div><div class="qt">If the app built a lender-ready credit profile from your transaction history — making you eligible for business loans you currently can't access — would you use it?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — credit access is a major need for my business right now</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Yes — even if I don't need credit now, I want to build a profile</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Maybe — I'd want to understand what data is shared</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Not interested in credit — but I want the financial intelligence</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">No — I'd rather not share my data with lenders</span></div></div></div>
+      <div class="qb" data-q="b10"><div class="qn">Q10</div><div class="qt">How much would you pay per month for a tool that replaces your accountant and improves your access to credit?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Only if it's free</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Up to ₦5,000/month</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">₦5,000 – ₦15,000/month</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">₦15,000 – ₦30,000/month (if it truly replaces my accountant)</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Above ₦30,000/month if the ROI is clear</span></div></div></div>
+    </div>
+    <div class="sec-hdr" style="display:none" id="bS4"><div class="sec-eye biz">Section 4 of 4</div><div class="sec-title">Trust, data & what comes next</div><div class="sec-desc">Last section. Your privacy concerns are important — we want to design the app around them.</div></div>
+    <div class="qs">
+      <div class="qb" data-q="b11"><div class="qn">Q11</div><div class="qt">What would make you trust an app like this with your business bank data? (Pick the most important)</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">CBN (Central Bank of Nigeria) approved or regulated</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Endorsement from a bank I already use</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Recommendation from another business owner I trust</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Ability to revoke access and delete my data at any time</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">A free trial so I can see the value before sharing anything</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Nothing — I wouldn't trust any app with this data</span></div></div></div>
+      <div class="qb" data-q="b12"><div class="qn">Q12</div><div class="qt">What frequency of AI-generated business insights would be most useful?</div><div class="opts" data-m="0"><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Real time — alert me the moment anything significant happens</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Daily summary before I open for business</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Weekly business health report</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Monthly P&L and cash flow report</span></div><div class="opt b" onclick="pick(this)"><div class="dot"></div><span class="opt-t">Only when I ask the AI a specific question</span></div></div></div>
+      <div class="qb" data-q="b13"><div class="qn">Q13</div><div class="qt">Any other thoughts? What would make you definitely try this — or definitely not?</div><textarea class="qi biz" placeholder="Your honest reaction — what's the one thing that would make this a must-have?" rows="3"></textarea></div>
+      <div class="qb" data-q="b14"><div class="qn">Q14</div><div class="qt">May we contact you when we launch? Drop your number or email — completely optional.</div><div class="qh">One message when the app is ready. No spam.</div><input type="text" class="qi" placeholder="Phone or email (optional)"></div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-p" onclick="back('b')">← Back</button>
+    <button class="nav-n biz" id="bNxt" onclick="fwd('b')">Next →</button>
+  </div>
+</div>
+
+<!-- ════════ THANK YOU ════════ -->
+<div class="ty" id="tyScreen">
+  <div class="ty-ico">🎉</div>
+  <div class="ty-title">Thank you so much</div>
+  <p class="ty-sub">Your answers will directly shape what we build first. Every response gets read by the founding team.</p>
+  <div class="ty-badge">We're building Nigeria's first AI-powered open banking financial intelligence platform.<br><br>If you left your contact — we'll reach out personally before we launch. 🇳🇬</div>
+  <div class="share-box" style="margin-top:20px">
+    <div class="share-title">📤 Share this with others</div>
+    <div class="share-step"><div class="share-num">1</div><div class="share-txt"><strong>Via WhatsApp</strong>Copy the message below and paste it into WhatsApp</div></div>
+    <div class="share-url" id="waMsg" onclick="copyWA()">Hey! I just filled in a 5-minute survey for a Nigerian fintech startup building an AI app that links all your bank accounts. Worth checking out 👉 [paste your link here]</div>
+    <div class="share-step" style="margin-top:12px"><div class="share-num">2</div><div class="share-txt"><strong>Direct link</strong>Send this file or host it — anyone who opens it can fill it in</div></div>
+    <button class="copy-btn" onclick="copyWA()">Copy WhatsApp message</button>
+  </div>
+</div>
+
+<!-- ════════ ADMIN GATE ════════ -->
+<div class="admin-gate" id="adminGate">
+  <div class="admin-login" id="adminLogin">
+    <div style="font-size:32px;margin-bottom:12px">🔐</div>
+    <h2>Responses Dashboard</h2>
+    <p>Enter your admin password to view collected responses</p>
+    <input class="admin-input" type="password" id="adminPwd" placeholder="Password" onkeydown="if(event.key==='Enter')adminIn()">
+    <button class="admin-login-btn" onclick="adminIn()">Sign in</button>
+    <div class="admin-err" id="adminErr">Incorrect password</div>
+  </div>
+  <div class="admin-wrap" id="adminDash" style="display:none">
+    <div class="admin-header">
+      <div><div class="admin-title">Responses Dashboard</div><div class="admin-sub" id="adminSubtitle">Loading…</div></div>
+      <div style="display:flex;gap:10px">
+        <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="admin-logout" onclick="adminOut()">Sign out</button>
+      </div>
+    </div>
+    <div class="setup-banner" id="setupBanner">
+      <strong>📋 Setup Google Sheets sync (optional but recommended)</strong><br>
+      For permanent cloud storage: <a href="https://docs.google.com/spreadsheets" target="_blank">create a Google Sheet</a> → Extensions → Apps Script → paste the webhook script → deploy as web app → copy the URL into the <code>SHEETS_URL</code> variable at the top of this file's script section. Until then, all responses are stored locally in this browser.
+    </div>
+    <div class="stat-row" id="statRow"></div>
+    <div class="filter-row">
+      <button class="filter-btn act" onclick="filterR('all',this)">All</button>
+      <button class="filter-btn" onclick="filterR('personal',this)">Personal</button>
+      <button class="filter-btn" onclick="filterR('business',this)">Business</button>
+    </div>
+    <div class="tbl-wrap"><table id="respTable"><thead><tr><th>#</th><th>Type</th><th>Submitted</th><th>Contact</th><th>Key answers</th></tr></thead><tbody id="respBody"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+// To sync to Google Sheets, paste your Apps Script web app URL here:
+const SHEETS_URL = '';   // e.g. 'https://script.google.com/macros/s/XXXXX/exec'
+// Change this password before sharing the file:
+const ADMIN_PWD = 'platform2026';
+// Storage key
+const STORE_KEY = 'platform_responses';
+// ─────────────────────────────────────────────────────────────────────────────
+
+let track = null;
+const cur = {p:0, b:0};
+const pQs = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13','p14'];
+const bQs = ['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14'];
+const pBreaks = {4:'pS2', 6:'pS3', 9:'pS4'};
+const bBreaks = {4:'bS2', 6:'bS3', 10:'bS4'};
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function pickType(t){
+  track=t;
+  document.querySelectorAll('.acc-btn').forEach(b=>b.classList.remove('sel'));
+  document.querySelector('.acc-btn.'+t).classList.add('sel');
+  document.getElementById('startBtn').classList.add('on');
+}
+function begin(){
+  if(!track)return;
+  document.getElementById('landing').style.display='none';
+  document.getElementById(track==='p'||track==='personal'?'pShell':'bShell').classList.add('vis');
+  const t=track==='personal'?'p':'b';
+  render(t);
+}
+function back(t){
+  if(cur[t]===0){
+    document.getElementById(t==='p'?'pShell':'bShell').classList.remove('vis');
+    document.getElementById('landing').style.display='';
+    track=null;
+  } else { cur[t]--; render(t); }
+}
+function fwd(t){
+  const qs=t==='p'?pQs:bQs;
+  if(cur[t]<qs.length-1){ cur[t]++; render(t); }
+  else submit(t);
+}
+function render(t){
+  const qs=t==='p'?pQs:bQs;
+  const breaks=t==='p'?pBreaks:bBreaks;
+  const shell=document.getElementById(t==='p'?'pShell':'bShell');
+  shell.querySelectorAll('.qb').forEach(b=>b.classList.remove('on'));
+  const qid=qs[cur[t]];
+  const el=shell.querySelector('[data-q="'+qid+'"]');
+  if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  Object.entries(breaks).forEach(([i,hid])=>{
+    const h=document.getElementById(hid);
+    if(h) h.style.display=cur[t]>=parseInt(i)?'':'none';
+  });
+  const pct=Math.round(((cur[t]+1)/qs.length)*100);
+  document.getElementById(t+'Bar').style.width=pct+'%';
+  document.getElementById(t+'Ct').textContent=(cur[t]+1)+' / '+qs.length;
+  const btn=document.getElementById(t==='p'?'pNxt':'bNxt');
+  btn.textContent=cur[t]===qs.length-1?'Submit ✓':'Next →';
+}
+
+// ─── SELECTION ────────────────────────────────────────────────────────────────
+function pick(el){
+  el.closest('[data-m]').querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function tick(el){ el.classList.toggle('sel'); }
+function scl(btn,qid){
+  btn.closest('.scale-row').querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// ─── DATA COLLECTION ─────────────────────────────────────────────────────────
+function harvest(t){
+  const shell=document.getElementById(t==='p'?'pShell':'bShell');
+  const qs=t==='p'?pQs:bQs;
+  const data={track:t==='p'?'personal':'business', ts:new Date().toISOString(), answers:{}};
+  qs.forEach(qid=>{
+    const block=shell.querySelector('[data-q="'+qid+'"]');
+    if(!block)return;
+    // Radio / checkbox options
+    const sel=block.querySelectorAll('.opt.sel .opt-t');
+    if(sel.length>0){
+      data.answers[qid]=Array.from(sel).map(s=>s.textContent.trim()).join(' | ');
+      return;
+    }
+    // Scale
+    const scSel=block.querySelector('.sc-btn.sel');
+    if(scSel){data.answers[qid]=scSel.textContent.trim();return;}
+    // Textarea / input
+    const ta=block.querySelector('textarea');
+    if(ta&&ta.value.trim()){data.answers[qid]=ta.value.trim();return;}
+    const inp=block.querySelector('input');
+    if(inp&&inp.value.trim()){data.answers[qid]=inp.value.trim();}
+  });
+  // Pull contact from last q
+  data.contact=data.answers[t==='p'?'p14':'b14']||'—';
+  return data;
+}
+
+function saveLocally(data){
+  try{
+    const all=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');
+    all.push(data);
+    localStorage.setItem(STORE_KEY,JSON.stringify(all));
+  }catch(e){console.warn('localStorage unavailable',e);}
+}
+
+async function pushToSheets(data){
+  if(!SHEETS_URL)return;
+  try{
+    await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data)});
+  }catch(e){console.warn('Sheets sync failed',e);}
+}
+
+function submit(t){
+  const data=harvest(t);
+  saveLocally(data);
+  pushToSheets(data);
+  document.getElementById(t==='p'?'pShell':'bShell').classList.remove('vis');
+  document.getElementById('tyScreen').classList.add('vis');
+}
+
+// ─── SHARE ────────────────────────────────────────────────────────────────────
+function copyWA(){
+  const msg=document.getElementById('waMsg').textContent;
+  navigator.clipboard.writeText(msg).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.textContent='Copied! ✓';
+    setTimeout(()=>btn.textContent='Copy WhatsApp message',2000);
+  }).catch(()=>alert('Copy this message:\n\n'+msg));
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────────
+// Access the admin panel by adding ?admin to the URL
+function checkAdminRoute(){
+  if(window.location.search.includes('admin')||window.location.hash==='#admin'){
+    document.getElementById('landing').style.display='none';
+    document.getElementById('adminGate').classList.add('vis');
+  }
+}
+
+function adminIn(){
+  const pwd=document.getElementById('adminPwd').value;
+  if(pwd===ADMIN_PWD){
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminDash').style.display='';
+    loadResponses();
+  } else {
+    document.getElementById('adminErr').style.display='block';
+    document.getElementById('adminPwd').value='';
+  }
+}
+function adminOut(){
+  document.getElementById('adminGate').classList.remove('vis');
+  document.getElementById('adminLogin').style.display='';
+  document.getElementById('adminDash').style.display='none';
+  document.getElementById('adminPwd').value='';
+  document.getElementById('landing').style.display='';
+}
+
+let allResponses=[];
+let currentFilter='all';
+
+function loadResponses(){
+  try{ allResponses=JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); }
+  catch(e){ allResponses=[]; }
+  renderDash();
+}
+
+function renderDash(){
+  const total=allResponses.length;
+  const pers=allResponses.filter(r=>r.track==='personal').length;
+  const biz=allResponses.filter(r=>r.track==='business').length;
+  const contacts=allResponses.filter(r=>r.contact&&r.contact!=='—').length;
+  document.getElementById('adminSubtitle').textContent=total+' total response'+(total!==1?'s':'');
+  document.getElementById('statRow').innerHTML=`
+    <div class="stat-card"><div class="stat-val teal">${total}</div><div class="stat-lbl">Total Responses</div></div>
+    <div class="stat-card"><div class="stat-val">${pers}</div><div class="stat-lbl">Personal Track</div></div>
+    <div class="stat-card"><div class="stat-val">${biz}</div><div class="stat-lbl">Business Track</div></div>
+    <div class="stat-card"><div class="stat-val teal">${contacts}</div><div class="stat-lbl">Left Contact</div></div>`;
+  renderTable();
+}
+
+function renderTable(){
+  const filtered=currentFilter==='all'?allResponses:allResponses.filter(r=>r.track===currentFilter);
+  const tbody=document.getElementById('respBody');
+  if(filtered.length===0){
+    tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="empty-ico">📭</div><div>No responses yet.<br>Share the questionnaire link to start collecting data.</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=filtered.map((r,i)=>{
+    const dt=new Date(r.ts);
+    const date=dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+    const time=dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const badge=r.track==='personal'
+      ?'<span class="badge badge-p">Personal</span>'
+      :'<span class="badge badge-b">Business</span>';
+    // Key answers summary
+    const a=r.answers||{};
+    const keys=Object.keys(a).filter(k=>!['p14','b14'].includes(k));
+    const preview=keys.slice(0,3).map(k=>`<div><strong>${k.toUpperCase()}:</strong> ${a[k]}</div>`).join('');
+    const more=keys.length>3?`<div style="color:#4ECFA3">+${keys.length-3} more answers</div>`:'';
+    return `<tr>
+      <td style="color:#64748B">${allResponses.indexOf(r)+1}</td>
+      <td>${badge}</td>
+      <td><div>${date}</div><div style="color:#475569;font-size:11px">${time}</div></td>
+      <td style="color:#4ECFA3">${r.contact||'—'}</td>
+      <td><div class="row-detail">${preview}${more}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterR(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  renderTable();
+}
+
+function exportCSV(){
+  if(!allResponses.length){alert('No responses to export yet.');return;}
+  // Build headers from all answer keys across all responses
+  const allKeys=new Set();
+  allResponses.forEach(r=>Object.keys(r.answers||{}).forEach(k=>allKeys.add(k)));
+  const headers=['#','Track','Submitted','Contact',...Array.from(allKeys)];
+  const rows=allResponses.map((r,i)=>{
+    const base=[i+1,r.track,r.ts,r.contact||''];
+    const ans=Array.from(allKeys).map(k=>(r.answers[k]||'').replace(/,/g,';'));
+    return [...base,...ans].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',');
+  });
+  const csv=[headers.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='platform_responses_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+checkAdminRoute();
+</script>
+</body>
+</html>
